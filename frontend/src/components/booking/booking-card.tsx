@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { downloadBookingCalendar } from "@/lib/calendar";
 import { formatAppointmentWhen, mapUrl, text } from "@/lib/shop-format";
 import type { Appointment } from "@/types/booking";
+import { CalendarPlusIcon } from "lucide-react";
 import { useState } from "react";
 
 type BookingCardProps = {
@@ -41,52 +42,55 @@ export function BookingCard({
   }
 
   return (
-    <article className="border-t border-border pt-8">
-      <p className="text-sm text-muted-foreground">{statusLabel(copy, booking.status)}</p>
-      <p className="mt-3 text-2xl leading-snug text-foreground">
-        {formatAppointmentWhen(locale, booking.startsAt)}
-      </p>
-      <dl className="mt-6 space-y-3 text-base">
-        <div>
+    <article>
+      <div className="overflow-hidden rounded-3xl border border-border bg-card">
+        <div className="flex flex-wrap items-start justify-between gap-4 p-5">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground">{statusLabel(copy, booking.status)}</p>
+            <p className="mt-1 text-2xl leading-snug font-extrabold text-balance text-foreground">
+              {formatAppointmentWhen(locale, booking.startsAt)}
+            </p>
+          </div>
+          <div className="flex flex-col items-center rounded-xl bg-background px-3 py-1.5">
+            <span className="text-xs text-muted-foreground">{bookCopy.codeHint}</span>
+            <span className="font-mono text-xl font-bold tracking-[0.2em] text-primary" dir="ltr">
+              {booking.code}
+            </span>
+          </div>
+        </div>
+        <div className="mx-5 border-t-2 border-dashed border-border" />
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 p-5 text-base">
           <dt className="text-muted-foreground">{copy.shop}</dt>
-          <dd className="text-foreground">{text(locale, booking.shop.name)}</dd>
-        </div>
-        {address ? (
-          <div>
-            <dt className="text-muted-foreground">{copy.address}</dt>
-            <dd className="text-foreground">{address}</dd>
-          </div>
-        ) : null}
-        <div>
-          <dt className="text-muted-foreground">{copy.service}</dt>
-          <dd className="text-foreground">{text(locale, booking.service.name)}</dd>
-        </div>
-        <div>
+          <dd className="font-bold text-foreground">{text(locale, booking.shop.name)}</dd>
           <dt className="text-muted-foreground">{copy.barber}</dt>
-          <dd className="text-foreground">{text(locale, booking.barber.name)}</dd>
-        </div>
-        {booking.payment?.status === "paid" ? (
-          <div>
-            <dt className="text-muted-foreground">{bookCopy.paid}</dt>
-            <dd className="text-foreground">
-              {booking.payment.refId
-                ? `${bookCopy.refId} ${booking.payment.refId}`
-                : bookCopy.paid}
-            </dd>
-          </div>
-        ) : null}
-      </dl>
-      <p className="mt-8 text-sm text-muted-foreground">{bookCopy.codeHint}</p>
-      <p className="mt-2 font-mono text-3xl tracking-[0.28em] text-foreground" dir="ltr">
-        {booking.code}
-      </p>
-      <p className="mt-3 text-sm leading-7 text-muted-foreground">{copy.doorHint}</p>
+          <dd className="font-bold text-foreground">{text(locale, booking.barber.name)}</dd>
+          <dt className="text-muted-foreground">{copy.service}</dt>
+          <dd className="font-bold text-foreground">{text(locale, booking.service.name)}</dd>
+          {booking.payment?.status === "paid" ? (
+            <>
+              <dt className="text-muted-foreground">{bookCopy.paid}</dt>
+              <dd className="text-foreground">
+                {booking.payment.refId
+                  ? `${bookCopy.refId} ${booking.payment.refId}`
+                  : bookCopy.paid}
+              </dd>
+            </>
+          ) : null}
+          {address ? (
+            <>
+              <dt className="text-muted-foreground">{copy.address}</dt>
+              <dd className="leading-7 text-foreground">{address}</dd>
+            </>
+          ) : null}
+        </dl>
+      </div>
       <div className="mt-6 flex flex-col gap-3">
+        <Button size="touch" onClick={() => downloadBookingCalendar(locale, booking)}>
+          <CalendarPlusIcon />
+          {copy.saveCalendar}
+        </Button>
         <Button size="touch" variant="outline" onClick={() => void copyCode()}>
           {copied ? copy.copied : copy.copyCode}
-        </Button>
-        <Button size="touch" variant="outline" onClick={() => downloadBookingCalendar(locale, booking)}>
-          {copy.saveCalendar}
         </Button>
         {booking.shop.lat !== 0 ? (
           <Button asChild size="touch" variant="outline">

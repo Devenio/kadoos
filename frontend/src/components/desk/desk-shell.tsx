@@ -32,7 +32,7 @@ import {
 } from "react";
 
 const fieldClass =
-  "mt-2 h-12 min-h-12 w-full rounded-xl border border-border bg-background px-4 text-base text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "mt-2 h-12 min-h-12 w-full rounded-xl border border-border bg-card px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 type DeskContextValue = {
   locale: Locale;
@@ -211,12 +211,17 @@ function DeskFrame({
 
   return (
     <div className="flex min-h-0 flex-1">
-      <aside className="hidden w-56 shrink-0 flex-col border-e border-border lg:flex">
-        <div className="px-5 py-6">
-          <p className="text-sm text-muted-foreground">{copy.hello}</p>
-          <p className="mt-1 font-display text-2xl leading-tight text-foreground">
-            {text(locale, user.shopName)}
-          </p>
+      <aside className="hidden w-60 shrink-0 flex-col border-e border-border bg-bar lg:flex">
+        <div className="flex items-center gap-3 px-5 py-6">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <ScissorsIcon className="size-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{copy.hello}</p>
+            <p className="truncate text-base font-extrabold text-foreground">
+              {text(locale, user.shopName)}
+            </p>
+          </div>
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {items.map((item) => (
@@ -264,16 +269,17 @@ function DeskFrame({
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/95 backdrop-blur-md lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-bar/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
         <div className="grid grid-cols-3">
           {primary.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
               className={cn(
                 "flex min-h-14 flex-col items-center justify-center gap-1 text-xs",
                 isActive(pathname, item.href)
-                  ? "text-foreground"
+                  ? "font-bold text-primary"
                   : "text-muted-foreground",
               )}
             >
@@ -376,11 +382,12 @@ function NavLink({ item, pathname }: { item: NavItem; pathname: string }) {
   return (
     <Link
       href={item.href}
+      aria-current={active ? "page" : undefined}
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm",
         active
-          ? "bg-muted text-foreground"
-          : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+          ? "bg-secondary font-bold text-primary"
+          : "text-foreground hover:bg-muted/70",
       )}
     >
       <item.icon className="size-4" />

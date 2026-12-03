@@ -24,7 +24,7 @@ const cormorant = Cormorant_Garamond({
 const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const amiri = Amiri({

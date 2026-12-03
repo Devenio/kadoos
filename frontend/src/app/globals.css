@@ -23,6 +23,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-bar: var(--bar);
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -149,39 +152,56 @@ html[data-theme="oak"] {
   --ring: oklch(0.7 0.1 55);
 }
 
+/* Brass: the barbershop look (charcoal ground, brass accent). The default theme. */
 html[data-theme="brass"] {
   color-scheme: dark;
-  --radius: 0.375rem;
-  --background: oklch(0.16 0.01 80);
-  --foreground: oklch(0.93 0.02 90);
-  --card: oklch(0.19 0.012 80);
-  --card-foreground: oklch(0.93 0.02 90);
-  --popover: oklch(0.19 0.012 80);
-  --popover-foreground: oklch(0.93 0.02 90);
-  --primary: oklch(0.76 0.12 85);
-  --primary-foreground: oklch(0.18 0.02 80);
-  --secondary: oklch(0.24 0.015 80);
-  --secondary-foreground: oklch(0.9 0.02 90);
-  --muted: oklch(0.24 0.012 80);
-  --muted-foreground: oklch(0.72 0.03 85);
-  --accent: oklch(0.26 0.018 80);
-  --accent-foreground: oklch(0.93 0.02 90);
+  --radius: 0.875rem;
+  --background: #14110f;
+  --foreground: #f4eee6;
+  --card: #1e1a17;
+  --card-foreground: #f4eee6;
+  --popover: #1e1a17;
+  --popover-foreground: #f4eee6;
+  --primary: #d4a85a;
+  --primary-foreground: #14110f;
+  --secondary: #2a2420;
+  --secondary-foreground: #f4eee6;
+  --muted: #2a2420;
+  --muted-foreground: #b3a89b;
+  --accent: #2a2420;
+  --accent-foreground: #f4eee6;
   --destructive: oklch(0.7 0.16 25);
-  --border: oklch(0.3 0.02 80);
-  --input: oklch(0.3 0.02 80);
-  --ring: oklch(0.76 0.12 85);
+  --border: #3a322c;
+  --input: #3a322c;
+  --ring: #d4a85a;
+  --bar: #1a1613;
+}
+
+/* Status green for "open now"; light themes get a darker shade for contrast. */
+:root {
+  --success: oklch(0.48 0.12 150);
+  --success-soft: oklch(0.94 0.04 150);
+  --bar: var(--background);
+}
+
+html[data-theme="ink"],
+html[data-theme="oak"],
+html[data-theme="brass"] {
+  --success: #7fd19b;
+  --success-soft: #1d2a21;
 }
 
 html[lang="en"] {
-  --body-font: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
-  --heading-font: "Cormorant Garamond", "Cormorant Garamond Fallback", Georgia,
+  --body-font: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui,
+    sans-serif;
+  --heading-font: var(--font-cormorant), "Cormorant Garamond", Georgia,
     "Times New Roman", serif;
 }
 
 html[lang="fa"] {
-  --body-font: "Vazirmatn", "Vazirmatn Fallback", ui-sans-serif, system-ui,
-    sans-serif;
-  --heading-font: "Amiri", "Amiri Fallback", Georgia, serif;
+  --body-font: var(--font-vazirmatn), "Vazirmatn", Tahoma, ui-sans-serif,
+    system-ui, sans-serif;
+  --heading-font: var(--body-font);
 }
 
 @layer utilities {
@@ -190,9 +210,23 @@ html[lang="fa"] {
   }
 
   .font-fa {
-    font-family: "Vazirmatn", "Vazirmatn Fallback", ui-sans-serif, system-ui,
-      sans-serif;
+    font-family: var(--font-vazirmatn), "Vazirmatn", Tahoma, ui-sans-serif,
+      system-ui, sans-serif;
   }
+
+  /* Diagonal stripes behind a shop with no photo. */
+  .shop-stripes {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--secondary) 0 10px,
+      color-mix(in oklch, var(--secondary), var(--foreground) 5%) 10px 20px
+    );
+  }
+}
+
+/* Persian headings are heavy Vazirmatn, whatever weight a screen asked for. */
+html[lang="fa"] .font-display {
+  font-weight: 800;
 }
 
 @layer base {

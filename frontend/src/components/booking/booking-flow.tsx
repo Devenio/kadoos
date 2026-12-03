@@ -31,7 +31,7 @@ type BookingFlowProps = {
 };
 
 const fieldClass =
-  "mt-2 h-14 w-full rounded-xl border border-border bg-background px-4 text-lg text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+  "mt-2 h-13 w-full rounded-2xl border border-border bg-card px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
   const copy = dictionary.book;
@@ -121,10 +121,15 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
 
   if (step === "done" && booking) {
     return (
-      <section className="mx-auto w-full max-w-xl px-6 py-12 sm:px-8">
-        <p className="text-sm font-medium text-foreground">{copy.doneEyebrow}</p>
-        <h1 className="mt-3 font-display text-4xl text-foreground">{copy.doneTitle}</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">{copy.doorHint}</p>
+      <section className="mx-auto w-full max-w-xl px-5 py-10 sm:px-8">
+        <div className="flex flex-col items-center text-center">
+          <span className="flex size-19 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <CheckIcon className="size-9" strokeWidth={2.6} />
+          </span>
+          <p className="mt-4 text-sm font-bold text-primary">{copy.doneEyebrow}</p>
+          <h1 className="mt-2 font-display text-3xl text-balance text-foreground">{copy.doneTitle}</h1>
+          <p className="mt-3 max-w-sm text-base leading-7 text-muted-foreground">{copy.doorHint}</p>
+        </div>
         <div className="mt-8">
           <BookingCard locale={locale} dictionary={dictionary} booking={booking} />
         </div>
@@ -141,30 +146,49 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
   }
 
   return (
-    <section className="mx-auto w-full max-w-xl px-6 py-10 sm:px-8">
-      <Link
-        href={`/${locale}/shops/${shop.slug}`}
-        className="inline-flex min-h-11 items-center gap-1.5 text-base text-muted-foreground hover:text-foreground"
-      >
-        <BackIcon className="size-4" />
-        {text(locale, shop.name)}
-      </Link>
+    <section className="mx-auto w-full max-w-xl px-5 py-6 sm:px-8 sm:py-10">
+      <div className="flex items-center gap-3">
+        <Link
+          href={`/${locale}/shops/${shop.slug}`}
+          aria-label={text(locale, shop.name)}
+          className="flex size-11 shrink-0 items-center justify-center rounded-[14px] border border-border bg-card text-foreground transition-colors hover:border-primary/60"
+        >
+          <BackIcon className="size-5" />
+        </Link>
+        <div className="min-w-0">
+          <p className="truncate text-sm text-muted-foreground">{text(locale, shop.name)}</p>
+          <p className="text-sm font-bold text-foreground">
+            {copy.step} {isPersian ? toFaStep(stepIndex + 1) : stepIndex + 1} {copy.of}{" "}
+            {isPersian ? toFaStep(steps.length) : steps.length}
+          </p>
+        </div>
+      </div>
 
-      <p className="mt-8 text-sm text-muted-foreground">
-        {copy.step} {isPersian ? toFaStep(stepIndex + 1) : stepIndex + 1} {copy.of}{" "}
-        {isPersian ? toFaStep(steps.length) : steps.length}
-      </p>
-      <h1 className="mt-2 font-display text-4xl text-foreground">{copy.titles[question]}</h1>
+      <div className="mt-5 grid grid-cols-5 gap-1.5" aria-hidden="true">
+        {steps.map((item, index) => (
+          <span
+            key={item}
+            className={`h-1.5 rounded-full transition-colors ${
+              index <= stepIndex ? "bg-primary" : "bg-muted"
+            }`}
+          />
+        ))}
+      </div>
+
+      <h1 className="mt-8 font-display text-3xl text-balance text-foreground sm:text-4xl">
+        {copy.titles[question]}
+      </h1>
       <p className="mt-3 text-base leading-7 text-muted-foreground">{copy.helps[question]}</p>
 
-      <div className="mt-8 space-y-3">
+      <div className={`mt-8 ${step === "day" && !loadingDays ? "grid grid-cols-3 gap-2 sm:grid-cols-4" : "space-y-3"}`}>
         {step === "service"
           ? shop.services.map((item) => (
               <Choice
                 key={item.id}
                 selected={serviceId === item.id}
                 title={text(locale, item.name)}
-                subtitle={`${formatDuration(locale, item.durationMin)} · ${formatPrice(locale, item.priceToman)}`}
+                subtitle={formatDuration(locale, item.durationMin)}
+                trailing={formatPrice(locale, item.priceToman)}
                 onSelect={() => {
                   setServiceId(item.id);
                   setDate(undefined);
@@ -212,19 +236,30 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
             days.map((item) => {
               const labels = formatDayButton(locale, item.date, item.weekday);
               const closed = item.slots.length === 0;
+              const selected = date === item.date;
               return (
-                <Choice
+                <button
                   key={item.date}
-                  selected={date === item.date}
+                  type="button"
                   disabled={closed}
-                  title={labels.day}
-                  subtitle={closed ? copy.noTimes : labels.date}
-                  onSelect={() => {
+                  aria-pressed={selected}
+                  aria-label={closed ? `${labels.day} ${labels.date} · ${copy.noTimes}` : undefined}
+                  onClick={() => {
                     setDate(item.date);
                     setTime(undefined);
                     setStep("time");
                   }}
-                />
+                  className={`flex min-h-18 flex-col items-center justify-center gap-0.5 rounded-[18px] border-[1.5px] px-2 py-2 transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed ${
+                    selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : closed
+                        ? "border-muted bg-transparent text-muted-foreground/60 line-through"
+                        : "border-border bg-card text-foreground hover:border-primary/60"
+                  }`}
+                >
+                  <span className="text-xs">{labels.day}</span>
+                  <span className="text-lg font-extrabold tabular-nums">{labels.date}</span>
+                </button>
               );
             })
           )
@@ -232,19 +267,20 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
 
         {step === "time" ? (
           selectedDay && selectedDay.slots.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {selectedDay.slots.map((slot) => (
                 <button
                   key={slot}
                   type="button"
+                  aria-pressed={time === slot}
                   onClick={() => {
                     setTime(slot);
                     setStep("details");
                   }}
-                  className={`min-h-16 rounded-xl border px-4 text-xl transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
+                  className={`min-h-12 rounded-xl border-[1.5px] px-2 text-base font-bold tabular-nums transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${
                     time === slot
-                      ? "border-foreground bg-muted text-foreground"
-                      : "border-border bg-background text-foreground hover:bg-muted"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary/60"
                   }`}
                 >
                   {formatClock(locale, slot)}
@@ -290,21 +326,43 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
               />
               <span className="mt-2 block text-sm text-muted-foreground">{copy.phoneHelp}</span>
             </label>
-            {service && date && time ? (
-              <p className="text-base leading-7 text-muted-foreground">
-                {text(locale, service.name)}
-                {" · "}
-                {barber ? text(locale, barber.name) : copy.anyBarber}
-                {" · "}
-                {formatClock(locale, time)}
-                {" · "}
-                {formatPrice(locale, service.priceToman)}
-              </p>
-            ) : null}
             {service ? <p className="text-sm leading-7 text-muted-foreground">{copy.payHint.replace("{price}", formatPrice(locale, service.priceToman))}</p> : null}
           </form>
         ) : null}
       </div>
+
+      {service && step !== "service" ? (
+        <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 rounded-[20px] border border-border bg-card p-4 text-sm">
+          <dt className="text-muted-foreground">{copy.service}</dt>
+          <dd className="flex justify-between gap-3 font-bold text-foreground">
+            <span className="min-w-0">
+              {text(locale, service.name)}
+              <span className="block text-xs font-normal text-muted-foreground">
+                {formatDuration(locale, service.durationMin)}
+              </span>
+            </span>
+            <span className="whitespace-nowrap">{formatPrice(locale, service.priceToman)}</span>
+          </dd>
+          {barberId ? (
+            <>
+              <dt className="text-muted-foreground">{copy.barber}</dt>
+              <dd className="font-bold text-foreground">
+                {barber ? text(locale, barber.name) : copy.anyBarber}
+              </dd>
+            </>
+          ) : null}
+          {selectedDay ? (
+            <>
+              <dt className="text-muted-foreground">{dictionary.booking.when}</dt>
+              <dd className="font-bold text-foreground">
+                {formatDayButton(locale, selectedDay.date, selectedDay.weekday).day}{" "}
+                {formatDayButton(locale, selectedDay.date, selectedDay.weekday).date}
+                {time ? ` · ${formatClock(locale, time)}` : null}
+              </dd>
+            </>
+          ) : null}
+        </dl>
+      ) : null}
 
       {error ? (
         <p className="mt-6 text-base text-destructive" role="alert">
@@ -341,12 +399,14 @@ export function BookingFlow({ locale, dictionary, shop }: BookingFlowProps) {
 function Choice({
   title,
   subtitle,
+  trailing,
   selected,
   disabled,
   onSelect,
 }: {
   title: string;
   subtitle: string;
+  trailing?: string;
   selected: boolean;
   disabled?: boolean;
   onSelect: () => void;
@@ -357,17 +417,27 @@ function Choice({
       disabled={disabled}
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border px-5 py-4 text-start transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40 ${
+      className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-start transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40 ${
         selected
-          ? "border-foreground bg-muted text-foreground"
-          : "border-border bg-background text-foreground hover:bg-muted"
+          ? "border-primary bg-[color-mix(in_oklch,var(--card),var(--primary)_8%)] text-foreground"
+          : "border-border bg-card text-foreground hover:border-primary/60"
       }`}
     >
-      <span>
-        <span className="block text-lg font-medium">{title}</span>
-        <span className="mt-1 block text-sm text-muted-foreground">{subtitle}</span>
+      <span
+        aria-hidden="true"
+        className={`flex size-5.5 shrink-0 items-center justify-center rounded-[7px] border-[1.5px] ${
+          selected ? "border-primary bg-primary text-primary-foreground" : "border-border"
+        }`}
+      >
+        {selected ? <CheckIcon className="size-3.5" strokeWidth={3} /> : null}
       </span>
-      {selected ? <CheckIcon className="size-5 shrink-0" /> : null}
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-bold">{title}</span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{subtitle}</span>
+      </span>
+      {trailing ? (
+        <span className="shrink-0 text-sm font-bold whitespace-nowrap">{trailing}</span>
+      ) : null}
     </button>
   );
 }

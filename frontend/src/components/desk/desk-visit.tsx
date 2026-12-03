@@ -74,20 +74,24 @@ export function DeskVisit({
 
   return (
     <article
-      className="border-b border-border py-5"
-      style={{ borderInlineStart: `3px solid ${barberTone(appointment.barber.id ?? appointment.barber.name.en)}` }}
+      className={`rounded-[18px] border bg-card py-4 ${nextUp ? "border-primary" : "border-border"}`}
+      style={{ borderInlineStart: `4px solid ${barberTone(appointment.barber.id ?? appointment.barber.name.en)}` }}
     >
-      <div className="ps-4">
+      <div className="px-4">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="font-display text-3xl tabular-nums text-foreground" dir="ltr">
+          <p className="text-3xl font-extrabold tabular-nums text-foreground" dir="ltr">
             {formatAppointmentClock(locale, appointment.startsAt)}
           </p>
-          <p className="text-sm text-muted-foreground">
-            {nextUp ? `${copy.nextUp} · ` : null}
+          <p className="flex flex-wrap items-center justify-end gap-2 text-sm text-muted-foreground">
+            {nextUp ? (
+              <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">
+                {copy.nextUp}
+              </span>
+            ) : null}
             {statusCopy(copy, appointment)}
           </p>
         </div>
-        <p className="mt-3 text-lg font-medium text-foreground">{appointment.customerName}</p>
+        <p className="mt-3 text-lg font-bold text-foreground">{appointment.customerName}</p>
         <a
           href={`tel:${appointment.customerPhone}`}
           className="mt-1 inline-flex min-h-11 items-center text-base text-muted-foreground"

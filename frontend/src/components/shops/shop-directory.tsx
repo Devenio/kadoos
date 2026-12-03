@@ -8,8 +8,8 @@ import {
   weekdayLabel,
 } from "@/lib/shop-format";
 import type { ShopSummary } from "@/types/shop";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import Image from "next/image";
+import { ShopThumb } from "@/components/shops/shop-thumb";
+import { ArrowLeftIcon, ArrowRightIcon, Clock3Icon } from "lucide-react";
 import Link from "next/link";
 
 type ShopDirectoryProps = {
@@ -22,7 +22,7 @@ export function ShopDirectory({ locale, dictionary, shops }: ShopDirectoryProps)
   const isPersian = locale === "fa";
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 pb-24 pt-16 sm:px-8 sm:pt-24">
+    <section className="mx-auto w-full max-w-6xl px-5 pb-24 pt-12 sm:px-8 sm:pt-20">
       <p
         className={
           isPersian
@@ -42,59 +42,45 @@ export function ShopDirectory({ locale, dictionary, shops }: ShopDirectoryProps)
       <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">
         {dictionary.body}
       </p>
-      <ul className="mt-16 divide-y divide-border border-y border-border">
+      <ul className="mt-12 grid gap-3 md:grid-cols-2">
         {shops.map((shop) => (
           <li key={shop.slug}>
             <Link
               href={`/${locale}/shops/${shop.slug}`}
-              className="group flex flex-col gap-4 py-8 transition-colors sm:flex-row sm:items-end sm:justify-between"
+              className="group flex h-full gap-3.5 rounded-[20px] border border-border bg-card p-3 transition-colors hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <div className="min-w-0 sm:flex sm:items-end sm:gap-6">
-                {shop.photoUrl ? (
-                  <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted sm:h-24 sm:w-32 sm:shrink-0">
-                    <Image
-                      src={shop.photoUrl}
-                      alt=""
-                      fill
-                      className="object-cover"
-                      sizes="128px"
-                    />
-                  </span>
-                ) : null}
-                <span className="mt-4 block sm:mt-0">
-                <p className="text-sm text-muted-foreground">
+              <ShopThumb
+                photoUrl={shop.photoUrl}
+                name={text(locale, shop.name)}
+                className="size-22 rounded-[14px] text-3xl sm:size-24"
+                sizes="96px"
+              />
+              <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                <span className="flex items-start justify-between gap-2">
+                  <h2 className="text-base leading-7 font-bold text-foreground">
+                    {text(locale, shop.name)}
+                  </h2>
+                  {isPersian ? (
+                    <ArrowLeftIcon className="mt-1.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                  ) : (
+                    <ArrowRightIcon className="mt-1.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                  )}
+                </span>
+                <span className="truncate text-sm text-muted-foreground">
                   {place(locale, shop.neighborhood, shop.city)}
-                </p>
-                <h2
-                  className={`mt-2 font-display text-3xl tracking-tight text-foreground group-hover:opacity-80 sm:text-4xl ${
-                    isPersian ? "font-normal" : "font-medium"
+                  {shop.serviceFromToman !== null
+                    ? ` · ${dictionary.from} ${formatPrice(locale, shop.serviceFromToman)}`
+                    : null}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 text-sm ${
+                    shop.openNow ? "text-primary" : "text-muted-foreground"
                   }`}
                 >
-                  {text(locale, shop.name)}
-                </h2>
-                <p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">
-                  {text(locale, shop.tagline)}
-                </p>
-                </span>
-              </div>
-              <div className="flex shrink-0 flex-col gap-1 text-sm text-muted-foreground sm:items-end sm:text-end">
-                <p className="text-foreground">
+                  <Clock3Icon className="size-3.5 shrink-0" />
                   {shop.openNow ? dictionary.openNow : statusAway(dictionary, locale, shop)}
-                </p>
-                {shop.serviceFromToman !== null ? (
-                  <p>
-                    {dictionary.from} {formatPrice(locale, shop.serviceFromToman)}
-                  </p>
-                ) : null}
-                <p className="inline-flex items-center gap-1 text-foreground">
-                  {dictionary.seeShop}
-                  {isPersian ? (
-                    <ArrowLeftIcon className="size-3.5" />
-                  ) : (
-                    <ArrowRightIcon className="size-3.5" />
-                  )}
-                </p>
-              </div>
+                </span>
+              </span>
             </Link>
           </li>
         ))}

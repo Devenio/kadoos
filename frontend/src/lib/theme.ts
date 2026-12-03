@@ -9,7 +9,7 @@ export const themeIds = [
 
 export type ThemeId = (typeof themeIds)[number];
 
-export const defaultTheme: ThemeId = "ivory";
+export const defaultTheme: ThemeId = "brass";
 export const themeCookieName = "kadoos-theme";
 
 export type ThemeScheme = "light" | "dark";

@@ -69,7 +69,9 @@ export function hoursLabel(locale: Locale, hours: ShopHours): string {
   if (hours.closed) {
     return locale === "fa" ? "تعطیل" : "Closed";
   }
-  return `${formatClock(locale, hours.opensAt)}–${formatClock(locale, hours.closesAt)}`;
+  // A dash between two numbers flips in right-to-left text ("22–10"), so Persian says «تا».
+  const separator = locale === "fa" ? " تا " : "–";
+  return `${formatClock(locale, hours.opensAt)}${separator}${formatClock(locale, hours.closesAt)}`;
 }
 
 export function formatAppointmentWhen(locale: Locale, iso: string): string {
@@ -137,6 +139,15 @@ export function weekdayFromYmd(ymd: string): number {
 export function startOfTehranWeek(ymd: string): string {
   const daysSinceSaturday = (weekdayFromYmd(ymd) + 1) % 7;
   return shiftYmd(ymd, -daysSinceSaturday);
+}
+
+/** The letter shown on a shop or barber tile when there is no photo. */
+export function monogram(name: string): string {
+  // Skip a generic "barbershop" prefix, then take the first letter or digit, so invisible
+  // marks pasted with Persian text (RLM, ZWNJ, BOM) or punctuation never become the tile.
+  const cleaned = name.replace(/^[^\p{L}\p{N}]*(آرایشگاه|باربرشاپ|the)[^\p{L}\p{N}]+/iu, "");
+  const first = cleaned.match(/[\p{L}\p{N}]/u)?.[0] ?? "";
+  return Array.from(first.toUpperCase())[0] ?? "";
 }
 
 export function barberTone(id: string): string {

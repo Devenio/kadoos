@@ -14,6 +14,7 @@ import {
 import { formatPrice, tehranYmd, text } from "@/lib/shop-format";
 import type { Appointment } from "@/types/booking";
 import type { DeskBarber, DeskInsights, DeskService } from "@/types/desk";
+import { PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export function DeskToday() {
@@ -95,15 +96,26 @@ export function DeskToday() {
   }, [rows]);
 
   return (
-    <section className="mx-auto w-full max-w-2xl">
-      <div className="flex items-start justify-between gap-4">
+    <section className="mx-auto w-full max-w-4xl">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
+          <p className="text-sm text-muted-foreground">
+            {new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-GB", {
+              timeZone: "Asia/Tehran",
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+            }).format(new Date())}
+          </p>
           <h1 className="font-display text-3xl text-foreground">{copy.nav.today}</h1>
           {fresh ? (
-            <p className="mt-2 text-sm text-foreground">{copy.newBooking}</p>
+            <p className="mt-2 inline-flex rounded-full bg-primary px-3 py-0.5 text-xs font-bold text-primary-foreground">
+              {copy.newBooking}
+            </p>
           ) : null}
         </div>
         <Button size="touch" onClick={() => setWalkInOpen(true)}>
+          <PlusIcon />
           {copy.walkIn}
         </Button>
       </div>
@@ -157,7 +169,7 @@ export function DeskToday() {
       ) : rows.length === 0 ? (
         <p className="mt-10 text-base text-muted-foreground">{copy.emptyToday}</p>
       ) : (
-        <ul className="mt-6">
+        <ul className="mt-6 space-y-3">
           {rows.map((row) => (
             <li key={row.id}>
               <DeskVisit
@@ -206,15 +218,17 @@ function InsightsStrip({
   copy: DictionaryDesk;
   insights: DeskInsights;
 }) {
-  const rate = Math.round(insights.last7Days.completedRate * 100);
+  const numberLocale = locale === "fa" ? "fa-IR" : "en-US";
+  const rate = Math.round(insights.last7Days.completedRate * 100).toLocaleString(numberLocale);
+  const weekCount = insights.last7Days.count.toLocaleString(numberLocale);
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Stat label={copy.booked} value={insights.today.booked} />
-      <Stat label={copy.completed} value={insights.today.completed} />
-      <Stat label={copy.cancelled} value={insights.today.cancelled} />
-      <Stat label={copy.noShow} value={insights.today.noShow} />
+      <Stat locale={locale} label={copy.booked} value={insights.today.booked} />
+      <Stat locale={locale} label={copy.completed} value={insights.today.completed} />
+      <Stat locale={locale} label={copy.cancelled} value={insights.today.cancelled} />
+      <Stat locale={locale} label={copy.noShow} value={insights.today.noShow} />
       <p className="col-span-2 text-sm text-muted-foreground sm:col-span-4">
-        {copy.insightsWeek}: {insights.last7Days.count} · {rate}% {copy.insightsCompleted}
+        {copy.insightsWeek}: {weekCount} · {rate}{locale === "fa" ? "٪" : "%"} {copy.insightsCompleted}
         {insights.last7Days.shopShareToman
           ? ` · ${formatPrice(locale, insights.last7Days.shopShareToman)} ${copy.insightsCollected}`
           : ""}
@@ -226,11 +240,13 @@ function InsightsStrip({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ locale, label, value }: { locale: Locale; label: string; value: number }) {
   return (
-    <div className="rounded-xl border border-border px-4 py-3">
+    <div className="rounded-[18px] border border-border bg-card px-4 py-4">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-2xl tabular-nums">{value}</p>
+      <p className="mt-1 text-3xl font-extrabold tabular-nums text-foreground">
+        {value.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
+      </p>
     </div>
   );
 }
