@@ -14,7 +14,7 @@ import {
 import { formatPrice, tehranYmd, text } from "@/lib/shop-format";
 import type { Appointment } from "@/types/booking";
 import type { DeskBarber, DeskInsights, DeskService } from "@/types/desk";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export function DeskToday() {
@@ -30,7 +30,9 @@ export function DeskToday() {
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const [walkInOpen, setWalkInOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [fresh, setFresh] = useState(false);
+  const activeFilters = [q.trim(), barberId, status].filter(Boolean).length;
   const latestRef = useRef<string | null>(null);
 
   const load = useCallback(
@@ -122,7 +124,28 @@ export function DeskToday() {
 
       {insights ? <InsightsStrip locale={locale} copy={copy} insights={insights} /> : null}
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      {/* Phones: search and filters fold behind one button so the day's visits come first. */}
+      <Button
+        size="touch"
+        variant="outline"
+        className="mt-4 w-full sm:hidden"
+        aria-expanded={filtersOpen}
+        aria-controls="desk-filters"
+        onClick={() => setFiltersOpen((open) => !open)}
+      >
+        <SlidersHorizontalIcon />
+        {copy.filters}
+        {activeFilters > 0 ? (
+          <span className="rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground tabular-nums">
+            {activeFilters.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
+          </span>
+        ) : null}
+      </Button>
+
+      <div
+        id="desk-filters"
+        className={`mt-4 gap-3 sm:mt-6 sm:grid sm:grid-cols-3 ${filtersOpen ? "grid" : "hidden"}`}
+      >
         <input
           value={q}
           onChange={(event) => setQ(event.target.value)}
@@ -222,12 +245,13 @@ function InsightsStrip({
   const rate = Math.round(insights.last7Days.completedRate * 100).toLocaleString(numberLocale);
   const weekCount = insights.last7Days.count.toLocaleString(numberLocale);
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="mt-5 grid grid-cols-4 gap-2 sm:mt-6 sm:gap-3">
       <Stat locale={locale} label={copy.booked} value={insights.today.booked} />
       <Stat locale={locale} label={copy.completed} value={insights.today.completed} />
       <Stat locale={locale} label={copy.cancelled} value={insights.today.cancelled} />
       <Stat locale={locale} label={copy.noShow} value={insights.today.noShow} />
-      <p className="col-span-2 text-sm text-muted-foreground sm:col-span-4">
+      {/* The week's summary is for a calm look on a bigger screen; phones keep the day. */}
+      <p className="col-span-4 hidden text-sm text-muted-foreground sm:block">
         {copy.insightsWeek}: {weekCount} · {rate}{locale === "fa" ? "٪" : "%"} {copy.insightsCompleted}
         {insights.last7Days.shopShareToman
           ? ` · ${formatPrice(locale, insights.last7Days.shopShareToman)} ${copy.insightsCollected}`
@@ -242,9 +266,9 @@ function InsightsStrip({
 
 function Stat({ locale, label, value }: { locale: Locale; label: string; value: number }) {
   return (
-    <div className="rounded-[18px] border border-border bg-card px-4 py-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-3xl font-extrabold tabular-nums text-foreground">
+    <div className="min-w-0 rounded-[14px] border border-border bg-card px-2 py-2 text-center sm:rounded-[18px] sm:px-4 sm:py-4 sm:text-start">
+      <p className="truncate text-xs text-muted-foreground sm:text-sm">{label}</p>
+      <p className="mt-0.5 text-xl font-extrabold tabular-nums text-foreground sm:mt-1 sm:text-3xl">
         {value.toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
       </p>
     </div>
@@ -319,6 +343,8 @@ function WalkInSheet({
           <input
             required
             dir="ltr"
+            type="tel"
+            inputMode="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
             className={deskFieldClass()}

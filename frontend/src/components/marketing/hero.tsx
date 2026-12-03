@@ -14,27 +14,22 @@ export function Hero({ locale, dictionary }: HeroProps) {
   const isPersian = locale === "fa";
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24 lg:pt-32">
-      <p
-        className={cn(
-          "text-xs font-medium text-muted-foreground",
-          isPersian ? "tracking-wide" : "tracking-[0.22em] uppercase",
-        )}
-      >
-        {dictionary.eyebrow}
-      </p>
+    <section className="mx-auto w-full max-w-6xl px-6 pb-24 pt-20 sm:px-8 sm:pb-32 sm:pt-28 lg:pt-36">
+      <p className="eyebrow">{dictionary.eyebrow}</p>
       <h1
         className={cn(
-          "mt-6 max-w-3xl font-display text-5xl leading-[1.15] tracking-tight text-foreground sm:text-6xl sm:leading-[1.1] lg:text-7xl",
-          isPersian ? "font-normal" : "font-medium",
+          "mt-8 max-w-4xl font-display text-balance text-foreground",
+          isPersian
+            ? "text-[3.4rem] leading-[1.25] sm:text-7xl sm:leading-[1.2] lg:text-[5.5rem]"
+            : "text-[3.25rem] leading-[1.02] font-medium tracking-[-0.01em] sm:text-7xl lg:text-[5.75rem]",
         )}
       >
         {dictionary.title}
       </h1>
-      <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-8">
+      <p className="mt-8 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
         {dictionary.body}
       </p>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button asChild size="touch">
           <Link href={`/${locale}/shops`}>
             {dictionary.primary}

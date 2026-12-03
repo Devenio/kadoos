@@ -13,32 +13,25 @@ export function HowItWorks({ locale, dictionary }: HowItWorksProps) {
   return (
     <section id="how-it-works" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-8 sm:py-28">
-        <p
-          className={cn(
-            "text-xs font-medium text-muted-foreground",
-            isPersian ? "tracking-wide" : "tracking-[0.22em] uppercase",
-          )}
-        >
-          {dictionary.eyebrow}
-        </p>
+        <p className="eyebrow">{dictionary.eyebrow}</p>
         <h2
           className={cn(
-            "mt-4 max-w-xl font-display text-4xl leading-snug tracking-tight text-foreground sm:text-5xl",
-            locale === "fa" ? "font-normal" : "font-medium",
+            "mt-6 max-w-xl font-display text-balance text-foreground",
+            isPersian ? "text-5xl leading-[1.3] sm:text-6xl" : "text-5xl leading-[1.05] font-medium sm:text-6xl",
           )}
         >
           {dictionary.title}
         </h2>
-        <ol className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-12">
+        <ol className="mt-16 grid gap-12 sm:grid-cols-3 sm:gap-12">
           {dictionary.steps.map((step) => (
-            <li key={step.number} className="border-t border-border pt-6">
+            <li key={step.number} className="border-t border-border pt-7">
               <p
-                className="font-display text-2xl tabular-nums text-muted-foreground"
+                className="font-display text-4xl leading-none text-muted-foreground tabular-nums"
                 dir="ltr"
               >
                 {step.number}
               </p>
-              <h3 className="mt-4 text-base font-medium text-foreground">
+              <h3 className="mt-6 text-lg font-medium text-foreground">
                 {step.title}
               </h3>
               <p className="mt-3 text-sm leading-7 text-muted-foreground">

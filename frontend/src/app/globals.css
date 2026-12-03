@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is([data-theme="ink"] *, [data-theme="oak"] *, [data-theme="brass"] *));
+@custom-variant dark (&:is([data-theme="ink"] *, [data-theme="oak"] *, [data-theme="brass"] *, [data-theme="noir"] *));
 
 @theme inline {
   --color-background: var(--background);
@@ -152,7 +152,7 @@ html[data-theme="oak"] {
   --ring: oklch(0.7 0.1 55);
 }
 
-/* Brass: the barbershop look (charcoal ground, brass accent). The default theme. */
+/* Brass: the barbershop look (charcoal ground, brass accent). */
 html[data-theme="brass"] {
   color-scheme: dark;
   --radius: 0.875rem;
@@ -175,6 +175,36 @@ html[data-theme="brass"] {
   --input: #3a322c;
   --ring: #d4a85a;
   --bar: #1a1613;
+}
+
+/* Noir: calm black and white. Soft black, not pure #000, and off-white, not pure #fff, so
+   the contrast is high without glare; white buttons are the only bright surfaces.
+   The default theme. */
+html[data-theme="noir"] {
+  color-scheme: dark;
+  --radius: 0.875rem;
+  --background: #0c0c0c;
+  --foreground: #f2f1ee;
+  --card: #121212;
+  --card-foreground: #f2f1ee;
+  --popover: #151515;
+  --popover-foreground: #f2f1ee;
+  --primary: #f2f1ee;
+  --primary-foreground: #0c0c0c;
+  --secondary: #1e1e1e;
+  --secondary-foreground: #f2f1ee;
+  --muted: #1e1e1e;
+  --muted-foreground: #a6a5a1;
+  --accent: #1e1e1e;
+  --accent-foreground: #f2f1ee;
+  --destructive: #e08a80;
+  --border: #262626;
+  --input: #333332;
+  --ring: #8d8c88;
+  --bar: #0c0c0c;
+  /* Status stays quiet: a grey-green, read with the words beside it. */
+  --success: #b5cbb9;
+  --success-soft: #1a201b;
 }
 
 /* Status green for "open now"; light themes get a darker shade for contrast. */
@@ -201,7 +231,7 @@ html[lang="en"] {
 html[lang="fa"] {
   --body-font: var(--font-vazirmatn), "Vazirmatn", Tahoma, ui-sans-serif,
     system-ui, sans-serif;
-  --heading-font: var(--body-font);
+  --heading-font: var(--font-markazi), "Markazi Text", var(--body-font);
 }
 
 @layer utilities {
@@ -214,19 +244,78 @@ html[lang="fa"] {
       system-ui, sans-serif;
   }
 
-  /* Diagonal stripes behind a shop with no photo. */
-  .shop-stripes {
-    background: repeating-linear-gradient(
-      135deg,
-      var(--secondary) 0 10px,
-      color-mix(in oklch, var(--secondary), var(--foreground) 5%) 10px 20px
+  /* A shop or barber with no photo: their initial on an engraved plaque, lit from above,
+     with a hairline frame set inside the edge. */
+  .plaque {
+    background: radial-gradient(
+      120% 100% at 50% 0%,
+      color-mix(in oklch, var(--card), var(--foreground) 9%),
+      var(--card) 70%
     );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent),
+      inset 0 1px 0 color-mix(in oklch, var(--foreground) 14%, transparent);
+  }
+
+  .plaque::after {
+    content: "";
+    position: absolute;
+    inset: 12%;
+    border: 1px solid color-mix(in oklch, var(--foreground) 16%, transparent);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Small label over a heading, led by a short rule. */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: color-mix(in oklch, var(--foreground) 35%, transparent);
+  }
+
+  html[lang="en"] .eyebrow {
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  /* A price board line: name, dotted leader, price. */
+  .leader {
+    flex: 1;
+    min-width: 1.5rem;
+    align-self: baseline;
+    border-bottom: 1px dotted color-mix(in oklch, var(--foreground) 28%, transparent);
+    transform: translateY(-0.3em);
   }
 }
 
-/* Persian headings are heavy Vazirmatn, whatever weight a screen asked for. */
+/* Persian headings are Markazi at a solid weight, whatever weight a screen asked for. */
 html[lang="fa"] .font-display {
-  font-weight: 800;
+  font-weight: 600;
+}
+
+/* A faint print grain over the noir ground, so the black reads as paper, not a screen. */
+html[data-theme="noir"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Persian script reads small: the smallest text size is 13px instead of 12px. */
+[lang="fa"] {
+  --text-xs: 0.8125rem;
 }
 
 @layer base {
@@ -256,5 +345,20 @@ html[lang="fa"] .font-display {
 
   ::selection {
     background: color-mix(in oklch, var(--primary) 18%, transparent);
+  }
+}
+
+/* The sticky site header's height: sticky rows under it and in-page jumps sit below it. */
+:root {
+  --header-h: 4.75rem;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + 5rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

@@ -86,14 +86,51 @@ export function formatAppointmentWhen(locale: Locale, iso: string): string {
   }).format(new Date(iso));
 }
 
-export function formatDayButton(locale: Locale, ymd: string, weekday: number): { day: string; date: string } {
+/**
+ * A calendar day's labels in the reader's own calendar: Solar Hijri in Persian («۱۲ آذر»),
+ * Gregorian in English ("3 December"). `dayOfMonth`, `dayShort` and `monthShort` are for
+ * narrow tiles that stack them ("Wed · 3 · Dec"); Persian names are short enough as they are.
+ */
+export function formatDayButton(
+  locale: Locale,
+  ymd: string,
+  weekday: number,
+): { day: string; date: string; dayOfMonth: string; dayShort: string; monthShort: string } {
+  const [year, month, date] = ymd.split("-").map(Number);
+  // Noon UTC, formatted in UTC, so no time zone can move the date.
+  const at = new Date(Date.UTC(year, month - 1, date, 12));
+  if (Number.isNaN(at.getTime())) {
+    // A malformed date from the API shows as sent instead of crashing the page.
+    const day = weekdayLabel(locale, weekday);
+    return { day, date: ymd, dayOfMonth: ymd, dayShort: day, monthShort: "" };
+  }
+  const parts = (monthStyle: "long" | "short") =>
+    new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-GB", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: monthStyle,
+    }).formatToParts(at);
+  const long = parts("long");
+  const dayOfMonth = long.find((part) => part.type === "day")?.value ?? "";
+  const monthName = long.find((part) => part.type === "month")?.value ?? "";
   const day = weekdayLabel(locale, weekday);
-  const [, month, date] = ymd.split("-");
-  const dateLabel =
-    locale === "fa"
-      ? toFaDigits(`${Number(date)} / ${Number(month)}`)
-      : `${Number(date)}/${Number(month)}`;
-  return { day, date: dateLabel };
+  return {
+    day,
+    date: `${dayOfMonth} ${monthName}`,
+    dayOfMonth,
+    dayShort: locale === "fa" ? day : day.slice(0, 3),
+    monthShort:
+      locale === "fa"
+        ? monthName
+        : (parts("short").find((part) => part.type === "month")?.value ?? monthName),
+  };
+}
+
+/** A range of two days, e.g. «۱۲ آذر تا ۱۸ آذر» or "3 December – 9 December". */
+export function formatDayRange(locale: Locale, fromYmd: string, toYmd: string): string {
+  const from = formatDayButton(locale, fromYmd, weekdayFromYmd(fromYmd)).date;
+  const to = formatDayButton(locale, toYmd, weekdayFromYmd(toYmd)).date;
+  return locale === "fa" ? `${from} تا ${to}` : `${from} – ${to}`;
 }
 
 export function toFaDigits(value: string): string {

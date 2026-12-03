@@ -48,6 +48,7 @@ export function ThemeSwitcher({ currentTheme, labels }: ThemeSwitcherProps) {
         aria-haspopup="listbox"
         aria-controls={menuId}
         aria-label={labels.label}
+        className="min-h-11 min-w-11"
         onClick={() => setOpen((value) => !value)}
       >
         <SwatchBookIcon />
@@ -67,7 +68,7 @@ export function ThemeSwitcher({ currentTheme, labels }: ThemeSwitcherProps) {
               <li key={item.id} role="option" aria-selected={selected}>
                 <button
                   type="button"
-                  className="flex w-full items-center gap-2.5 px-2 py-2 text-start text-sm transition-colors hover:bg-muted"
+                  className="flex min-h-11 w-full items-center gap-2.5 px-2 py-2 text-start text-sm transition-colors hover:bg-muted"
                   onClick={() => selectTheme(item.id)}
                 >
                   <span

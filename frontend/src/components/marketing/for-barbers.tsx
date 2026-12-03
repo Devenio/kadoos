@@ -16,18 +16,11 @@ export function ForBarbers({ locale, dictionary }: ForBarbersProps) {
     <section id="for-barbers" className="scroll-mt-24 border-t border-border">
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-6 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-20">
         <div>
-          <p
-            className={cn(
-              "text-xs font-medium text-muted-foreground",
-              isPersian ? "tracking-wide" : "tracking-[0.22em] uppercase",
-            )}
-          >
-            {dictionary.eyebrow}
-          </p>
+          <p className="eyebrow">{dictionary.eyebrow}</p>
           <h2
             className={cn(
-              "mt-4 max-w-xl font-display text-4xl leading-snug tracking-tight text-foreground sm:text-5xl",
-              isPersian ? "font-normal" : "font-medium",
+              "mt-6 max-w-xl font-display text-balance text-foreground",
+              isPersian ? "text-5xl leading-[1.3] sm:text-6xl" : "text-5xl leading-[1.05] font-medium sm:text-6xl",
             )}
           >
             {dictionary.title}
@@ -45,7 +38,7 @@ export function ForBarbers({ locale, dictionary }: ForBarbersProps) {
           {dictionary.items.map((item) => (
             <li
               key={item}
-              className="border-b border-border py-4 text-sm text-foreground"
+              className="border-b border-border py-5 text-base text-foreground"
             >
               {item}
             </li>

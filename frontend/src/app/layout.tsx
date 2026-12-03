@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { Amiri, Cormorant_Garamond, Geist, Geist_Mono, Vazirmatn } from "next/font/google";
+import {
+  Amiri,
+  Cormorant_Garamond,
+  Geist,
+  Geist_Mono,
+  Markazi_Text,
+  Vazirmatn,
+} from "next/font/google";
 import { isLocale } from "@/i18n/config";
 import { parseTheme, themeCookieName } from "@/lib/theme";
 import "./globals.css";
@@ -25,6 +32,13 @@ const vazirmatn = Vazirmatn({
   variable: "--font-vazirmatn",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700", "800"],
+});
+
+// Persian display face: an editorial Naskh by Borna Izadpanah, for headings and names.
+const markazi = Markazi_Text({
+  variable: "--font-markazi",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const amiri = Amiri({
@@ -52,7 +66,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       dir={direction}
       data-theme={theme}
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${vazirmatn.variable} ${amiri.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} ${vazirmatn.variable} ${markazi.variable} ${amiri.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

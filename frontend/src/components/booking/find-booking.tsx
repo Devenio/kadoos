@@ -96,7 +96,8 @@ export function FindBooking({ locale, dictionary }: FindBookingProps) {
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
             autoComplete="tel"
-            inputMode="numeric"
+            type="tel"
+            inputMode="tel"
             name="tel"
             dir="ltr"
             placeholder={copy.phonePlaceholder}

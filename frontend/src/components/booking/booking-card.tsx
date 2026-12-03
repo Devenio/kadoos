@@ -53,7 +53,7 @@ export function BookingCard({
           </div>
           <div className="flex flex-col items-center rounded-xl bg-background px-3 py-1.5">
             <span className="text-xs text-muted-foreground">{bookCopy.codeHint}</span>
-            <span className="font-mono text-xl font-bold tracking-[0.2em] text-primary" dir="ltr">
+            <span className="font-mono text-xl font-bold tracking-[0.2em] text-foreground" dir="ltr">
               {booking.code}
             </span>
           </div>

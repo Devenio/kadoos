@@ -23,7 +23,7 @@ export async function generateMetadata({
       return {};
     }
     return {
-      title: `${text(rawLocale, shop.name)} — Kadoos`,
+      title: `${text(rawLocale, shop.name)} — ${getDictionary(rawLocale).brand}`,
       description: text(rawLocale, shop.tagline),
     };
   } catch {

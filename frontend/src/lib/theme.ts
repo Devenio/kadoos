@@ -5,11 +5,12 @@ export const themeIds = [
   "ink",
   "oak",
   "brass",
+  "noir",
 ] as const;
 
 export type ThemeId = (typeof themeIds)[number];
 
-export const defaultTheme: ThemeId = "brass";
+export const defaultTheme: ThemeId = "noir";
 export const themeCookieName = "kadoos-theme";
 
 export type ThemeScheme = "light" | "dark";
@@ -25,6 +26,7 @@ export const themes: {
   { id: "ink", scheme: "dark", swatch: "#1c1b19" },
   { id: "oak", scheme: "dark", swatch: "#2a211b" },
   { id: "brass", scheme: "dark", swatch: "#141311" },
+  { id: "noir", scheme: "dark", swatch: "#0c0c0c" },
 ];
 
 export function isThemeId(value: string | null | undefined): value is ThemeId {

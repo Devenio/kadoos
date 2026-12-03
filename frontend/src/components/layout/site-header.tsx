@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { HideOnShopPage } from "@/components/layout/site-chrome";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -24,7 +25,7 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
       <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4 sm:px-8">
         <Link
           href={`/${locale}`}
-          className="font-display text-xl text-foreground transition-opacity hover:opacity-80"
+          className="inline-flex min-h-11 items-center font-display text-2xl leading-none tracking-[0.01em] text-foreground transition-opacity hover:opacity-80"
         >
           {dictionary.brand}
         </Link>
@@ -41,28 +42,15 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
           <LanguageSwitcher locale={locale} labels={dictionary.language} />
-          <Button asChild size="touch" className="hidden sm:inline-flex">
-            <Link href={`/${locale}/shops`}>{dictionary.nav.book}</Link>
-          </Button>
+          {/* On a shop's page this button would open the shop list, not book that shop. */}
+          <HideOnShopPage>
+            <Button asChild size="touch" className="hidden h-11 min-h-11 px-5 text-sm sm:inline-flex">
+              <Link href={`/${locale}/shops`}>{dictionary.nav.book}</Link>
+            </Button>
+          </HideOnShopPage>
         </div>
       </div>
-      <nav className="relative flex items-center gap-6 border-t border-border/70 px-6 py-2 text-sm text-muted-foreground md:hidden">
-        {navigation.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="inline-flex min-h-11 items-center transition-colors hover:text-foreground"
-          >
-            {item.label}
-          </Link>
-        ))}
-        <Link
-          href={`/${locale}/shops`}
-          className="ms-auto inline-flex min-h-11 items-center text-foreground"
-        >
-          {dictionary.nav.book}
-        </Link>
-      </nav>
+      {/* On phones the main links live in the bottom tab bar (BottomTabs). */}
     </header>
   );
 }

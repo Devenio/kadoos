@@ -15,6 +15,7 @@ import {
   barberTone,
   formatAppointmentClock,
   formatDayButton,
+  formatDayRange,
   shiftYmd,
   startOfTehranWeek,
   tehranYmd,
@@ -106,7 +107,11 @@ export function DeskCalendar() {
         <div className="min-w-0 flex-1 text-center">
           <p className="text-lg font-medium">{labels.day}</p>
           <p className="text-sm text-muted-foreground">
-            {date === today ? copy.today : `${range.from} – ${range.to}`}
+            {date === today
+              ? copy.today
+              : mode === "week"
+                ? formatDayRange(locale, range.from, range.to)
+                : labels.date}
           </p>
         </div>
         <Button
